@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Remote desktop</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="client">
+    <video id="screen" autoplay playsinline muted></video>
+    <div id="cursor" class="cursor" data-shape="default" hidden></div>
+
+    <section id="overlay" class="overlay">
+      <h1 id="state">Connecting…</h1>
+      <p id="detail">Reaching the host.</p>
+      <p id="path" class="muted"></p>
+      <button id="cancel" hidden>Cancel request</button>
+    </section>
+
+    <aside id="stats" class="stats" hidden>
+      <h2>Diagnostics</h2>
+      <dl>
+        <dt>Frame rate</dt>
+        <dd id="stat-fps">—</dd>
+        <dt>Bitrate</dt>
+        <dd id="stat-bitrate">—</dd>
+        <dt>Resolution</dt>
+        <dd id="stat-resolution">—</dd>
+        <dt>Round trip</dt>
+        <dd id="stat-rtt">—</dd>
+        <dt>Dropped</dt>
+        <dd id="stat-dropped">—</dd>
+        <dt>Target</dt>
+        <dd id="stat-target">—</dd>
+        <dt>Estimate</dt>
+        <dd id="stat-estimate">—</dd>
+        <dt>Server drops</dt>
+        <dd id="stat-drops">—</dd>
+        <dt>Codec</dt>
+        <dd id="stat-codec">—</dd>
+        <dt>Path</dt>
+        <dd id="stat-path">—</dd>
+      </dl>
+    </aside>
+
+    <footer id="limits" class="limits" hidden>
+      <p>
+        Cannot be forwarded: browser shortcuts (<kbd>Ctrl</kbd>+<kbd>W</kbd>,
+        <kbd>Ctrl</kbd>+<kbd>T</kbd>, <kbd>Ctrl</kbd>+<kbd>N</kbd>,
+        <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>W</kbd>), OS shortcuts
+        (<kbd>Alt</kbd>+<kbd>F4</kbd>, <kbd>Super</kbd>) and secure prompts such
+        as <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Del</kbd>.
+      </p>
+    </footer>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

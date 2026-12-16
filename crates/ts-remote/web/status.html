@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ts-remote status</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="status">
+    <header>
+      <h1>ts-remote</h1>
+      <p class="muted" id="version">version …</p>
+    </header>
+
+    <main>
+      <section class="card share">
+        <h2>Share this address</h2>
+        <p class="url" id="url">…</p>
+        <div class="qr" id="qr"></div>
+        <p class="muted" id="serve"></p>
+        <p class="command" id="command" hidden></p>
+      </section>
+
+      <section class="card session">
+        <h2>Control session</h2>
+        <p id="session">No session.</p>
+        <div class="actions" id="actions" hidden>
+          <button id="approve" class="primary">Approve</button>
+          <button id="deny">Deny</button>
+          <button id="end" class="danger" hidden>End session</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Permissions</h2>
+        <ul class="permissions" id="permissions"></ul>
+      </section>
+
+      <section class="card">
+        <h2>Tailnet</h2>
+        <dl>
+          <dt>Node</dt>
+          <dd id="node">—</dd>
+          <dt>Tailscale</dt>
+          <dd id="tailscale">—</dd>
+          <dt>Uptime</dt>
+          <dd id="uptime">—</dd>
+        </dl>
+      </section>
+    </main>
+
+    <footer>
+      <button id="quit" class="danger">Quit agent</button>
+    </footer>
+
+    <script type="module" src="/status.js"></script>
+  </body>
+</html>

@@ -1,0 +1,282 @@
+:root {
+  color-scheme: dark;
+  --bg: #0f1115;
+  --panel: #171a21;
+  --text: #e8eaf0;
+  --muted: #8a92a6;
+  --accent: #6aa9ff;
+  --danger: #ff6b6b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 system-ui, sans-serif;
+}
+
+h1,
+h2 {
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+}
+
+p {
+  margin: 0.35rem 0;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* Client */
+
+body.client {
+  overflow: hidden;
+}
+
+body.client video {
+  width: 100vw;
+  height: 100vh;
+  object-fit: contain;
+  background: #000;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 0.25rem;
+  text-align: center;
+  background: rgb(6 8 12 / 72%);
+  padding: 2rem;
+}
+
+.overlay h1 {
+  font-size: 1.6rem;
+}
+
+/* Status */
+
+body.status {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+
+header {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+main {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+}
+
+.card {
+  background: var(--panel);
+  border-radius: 0.75rem;
+  padding: 1.1rem 1.25rem;
+}
+
+.url {
+  font-family: ui-monospace, monospace;
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+.qr {
+  margin: 0.75rem 0;
+}
+
+.qr svg {
+  width: 180px;
+  height: 180px;
+  border-radius: 0.4rem;
+}
+
+.command {
+  font-family: ui-monospace, monospace;
+  background: #0b0d12;
+  border: 1px solid #2a3040;
+  border-radius: 0.4rem;
+  padding: 0.5rem 0.65rem;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+button {
+  font: inherit;
+  color: var(--text);
+  background: #232936;
+  border: 1px solid #333b4d;
+  border-radius: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  cursor: pointer;
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #071018;
+  font-weight: 600;
+}
+
+button.danger {
+  border-color: #4a2a2f;
+  color: var(--danger);
+}
+
+.permissions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.permissions li {
+  padding-left: 1.4rem;
+  position: relative;
+  font-size: 0.92rem;
+}
+
+.permissions li.ready::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  color: #58d68d;
+}
+
+.permissions li.blocked::before {
+  content: "✗";
+  position: absolute;
+  left: 0;
+  color: var(--danger);
+}
+
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0;
+}
+
+dt {
+  color: var(--muted);
+}
+
+footer {
+  margin-top: 1.5rem;
+}
+
+body.gone main,
+body.gone footer {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* In-session diagnostics and limits */
+
+.stats {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  min-width: 15rem;
+  background: rgb(12 15 22 / 82%);
+  border: 1px solid #2a3040;
+  border-radius: 0.6rem;
+  padding: 0.75rem 0.9rem;
+  font-size: 0.85rem;
+}
+
+.stats h2 {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
+}
+
+.stats dl {
+  grid-template-columns: max-content 1fr;
+  column-gap: 1rem;
+  row-gap: 0.2rem;
+}
+
+.limits {
+  position: fixed;
+  inset: auto 0 0 0;
+  padding: 0.5rem 1rem;
+  background: rgb(12 15 22 / 78%);
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.limits p {
+  margin: 0;
+}
+
+kbd {
+  font-family: ui-monospace, monospace;
+  font-size: 0.85em;
+  border: 1px solid #3a4256;
+  border-bottom-width: 2px;
+  border-radius: 0.25rem;
+  padding: 0 0.25rem;
+  color: var(--text);
+}
+
+/* Client-drawn pointer */
+
+.cursor {
+  position: fixed;
+  width: 12px;
+  height: 18px;
+  margin: 0;
+  pointer-events: none;
+  z-index: 5;
+  background: #fff;
+  border: 1px solid #000;
+  transform: translate(-30%, -10%);
+  clip-path: polygon(0 0, 0 13px, 3.5px 10px, 6px 16.5px, 8.5px 15.5px, 6px 9px, 10px 9px);
+}
+
+.cursor[data-shape="pointer"] {
+  clip-path: circle(45% at 50% 50%);
+  border-radius: 50%;
+  background: #fff;
+  width: 14px;
+  height: 14px;
+}
+
+.cursor[data-shape="text"] {
+  clip-path: inset(0 45% 0 45%);
+  background: #fff;
+  width: 14px;
+  height: 16px;
+}
+
+.overlay button {
+  justify-self: center;
+  margin-top: 0.75rem;
+}

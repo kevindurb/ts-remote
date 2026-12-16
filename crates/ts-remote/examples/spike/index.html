@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>str0m H.264 spike</title>
+    <style>
+      body { margin: 0; background: #111; color: #eee; font: 14px system-ui; }
+      video { width: 100vw; height: 100vh; object-fit: contain; background: #000; }
+      #status {
+        position: fixed; top: 1rem; left: 1rem; padding: 0.5rem 0.75rem;
+        background: rgb(0 0 0 / 60%); border-radius: 0.5rem; white-space: pre;
+      }
+    </style>
+  </head>
+  <body>
+    <video id="video" autoplay playsinline muted></video>
+    <div id="status">connecting…</div>
+    <script type="module">
+      const video = document.getElementById('video');
+      const status = document.getElementById('status');
+
+      const pc = new RTCPeerConnection({ iceServers: [] });
+      window.__pc = pc;
+      window.__state = { connected: false, playing: false };
+
+      pc.addTransceiver('video', { direction: 'recvonly' });
+      pc.ontrack = (event) => {
+        status.textContent = 'track received';
+        video.srcObject = event.streams[0];
+        video.play().catch((error) => {
+          status.textContent = `play failed: ${error}`;
+        });
+      };
+      pc.oniceconnectionstatechange = () => {
+        status.textContent = `ice: ${pc.iceConnectionState}`;
+        if (pc.iceConnectionState === 'failed' || pc.iceConnectionState === 'disconnected') {
+          window.__state.connected = false;
+        }
+      };
+
+      const iceComplete = (connection) =>
+        new Promise((resolve) => {
+          if (connection.iceGatheringState === 'complete') {
+            resolve();
+            return;
+          }
+          connection.addEventListener('icegatheringstatechange', () => {
+            if (connection.iceGatheringState === 'complete') resolve();
+          });
+          // Loopback gathering is quick; do not wait forever.
+          setTimeout(resolve, 2000);
+        });
+
+      const ws = new WebSocket(`ws://${location.host}/ws`);
+      ws.onopen = async () => {
+        status.textContent = 'gathering…';
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        await iceComplete(pc);
+        ws.send(JSON.stringify({ type: 'offer', sdp: pc.localDescription.sdp }));
+        status.textContent = 'offer sent';
+      };
+      ws.onmessage = async (event) => {
+        const message = JSON.parse(event.data);
+        if (message.type !== 'answer') return;
+        await pc.setRemoteDescription(message);
+        status.textContent = 'answer applied';
+      };
+      ws.onerror = (error) => {
+        status.textContent = `signaling error: ${error}`;
+      };
+    </script>
+  </body>
+</html>

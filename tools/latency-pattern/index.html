@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Latency pattern</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #000;
+        color: #fff;
+        font-family: ui-monospace, "DejaVu Sans Mono", monospace;
+        font-variant-numeric: tabular-nums;
+        cursor: none;
+      }
+      main {
+        display: grid;
+        place-content: center;
+        height: 100%;
+        gap: 2vh;
+        text-align: center;
+      }
+      #clock {
+        font-size: 22vh;
+        line-height: 1;
+        letter-spacing: 0.02em;
+      }
+      #sub {
+        font-size: 5vh;
+        line-height: 1;
+        color: #9cf;
+      }
+      #hint {
+        position: fixed;
+        inset: auto 0 1vh 0;
+        text-align: center;
+        font-size: 1.6vh;
+        color: #555;
+      }
+    </style>
+  </head>
+  <body>
+    <!--
+      Glass-to-glass latency pattern. Open this page fullscreen on the host,
+      stream the host to the client, then film both screens in one shot: the
+      host clock and the client clock are both visible with millisecond
+      resolution, and their difference is the end-to-end latency.
+    -->
+    <main>
+      <div id="clock">--:--:--.---</div>
+      <div id="sub">frame --------</div>
+    </main>
+    <div id="hint">
+      host and client show local wall-clock time with milliseconds
+    </div>
+    <script>
+      const clock = document.getElementById('clock');
+      const sub = document.getElementById('sub');
+      let frame = 0;
+      let last = '';
+
+      const pad = (value, width = 2) => String(value).padStart(width, '0');
+
+      function tick(now) {
+        frame += 1;
+        const date = new Date();
+        const stamp =
+          `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}` +
+          `.${pad(date.getMilliseconds(), 3)}`;
+        if (stamp !== last) {
+          clock.textContent = stamp;
+          last = stamp;
+        }
+        sub.textContent = `frame ${pad(frame, 8)} · ${Math.round(now)} ms`;
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    </script>
+  </body>
+</html>
