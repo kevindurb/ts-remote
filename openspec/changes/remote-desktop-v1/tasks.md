@@ -59,7 +59,7 @@
 
 ## 7. Flatpak packaging
 
-- [ ] 7.1 Write the manifest with portal and network permissions and no host filesystem access, and verify it builds with `flatpak-builder`
+- [x] 7.1 Write the manifest with portal and network permissions and no host filesystem access, and verify it builds with `flatpak-builder`
 - [ ] 7.2 Grant sandbox access to the LocalAPI socket, and verify `whois` and `serve` registration work after `tailscale set --operator`, with the documented error when it is absent
 - [ ] 7.3 Verify portal capture and input inside the sandbox, and confirm consent dialogs name the app ID and no extra permission is requested
 - [ ] 7.4 Add Flatpak autostart, and verify the agent starts at login on a clean install

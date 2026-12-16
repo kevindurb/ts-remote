@@ -1,0 +1,136 @@
+{
+  "app-id": "io.github.kevindurb.TsRemote",
+  "runtime": "org.freedesktop.Platform",
+  "runtime-version": "25.08",
+  "sdk": "org.freedesktop.Sdk",
+  "sdk-extensions": [
+    "org.freedesktop.Sdk.Extension.rust-stable"
+  ],
+  "command": "ts-remote",
+  "finish-args": [
+    "--share=network",
+    "--socket=wayland",
+    "--device=dri",
+    "--talk-name=org.freedesktop.portal.Desktop"
+  ],
+  "modules": [
+    {
+      "name": "openh264",
+      "buildsystem": "simple",
+      "build-commands": [
+        "make -j${FLATPAK_BUILDER_N_JOBS}",
+        "make install PREFIX=/app",
+        "install -Dm644 openh264.pc /app/lib/pkgconfig/openh264.pc"
+      ],
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://github.com/cisco/openh264/archive/refs/tags/v2.6.0.tar.gz",
+          "sha256": "558544ad358283a7ab2930d69a9ceddf913f4a51ee9bf1bfb9e377322af81a69"
+        },
+        {
+          "type": "file",
+          "path": "openh264.pc"
+        }
+      ]
+    },
+    {
+      "name": "ffmpeg",
+      "buildsystem": "simple",
+      "build-options": {
+        "env": {
+          "PKG_CONFIG_PATH": "/app/lib/pkgconfig"
+        }
+      },
+      "build-commands": [
+        "./configure --prefix=/app --libdir=/app/lib --shlibdir=/app/lib --enable-shared --disable-static --enable-pic --disable-doc --disable-programs --disable-network --disable-autodetect --disable-everything --enable-avcodec --enable-avformat --enable-avutil --enable-swscale --enable-libopenh264 --enable-encoder=libopenh264",
+        "make -j${FLATPAK_BUILDER_N_JOBS}",
+        "make install"
+      ],
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://ffmpeg.org/releases/ffmpeg-8.1.4.tar.xz",
+          "sha256": "8155bdaf6640bfcec206d543a152832d1737a225eb64edf7d9e4f912f0f04bac"
+        }
+      ]
+    },
+    {
+      "name": "libclang",
+      "buildsystem": "simple",
+      "build-commands": [
+        "mkdir -p /app/lib",
+        "bsdtar -xf clang-libs.rpm",
+        "bsdtar -xf llvm-libs.rpm",
+        "bsdtar -xf libedit.rpm",
+        "bsdtar -xf libxml2.rpm",
+        "cp -a usr/lib64/libclang.so.22.1.8 usr/lib64/libLLVM.so.22.1 /app/lib/",
+        "cp -a usr/lib64/libedit.so.0* usr/lib64/libxml2.so.2* /app/lib/",
+        "ln -sf libclang.so.22.1.8 /app/lib/libclang.so.22.1",
+        "ln -sf libclang.so.22.1 /app/lib/libclang.so"
+      ],
+      "sources": [
+        {
+          "type": "file",
+          "url": "https://download.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/c/clang-libs-22.1.8-4.fc44.x86_64.rpm",
+          "sha256": "fdd9a2a0098fb0b3fd1594020ff5fce44ce8e6c9cdc23d3a26eb0add086a073e",
+          "dest-filename": "clang-libs.rpm"
+        },
+        {
+          "type": "file",
+          "url": "https://download.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/llvm-libs-22.1.8-4.fc44.x86_64.rpm",
+          "sha256": "c033e24457336cc887611599a180b623893cefaf2ad0a540741fdd812b20a81d",
+          "dest-filename": "llvm-libs.rpm"
+        },
+        {
+          "type": "file",
+          "url": "https://download.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/l/libedit-3.1-59.20260512cvs.fc44.x86_64.rpm",
+          "sha256": "cde77df3beeca1283c16632fe0c1994418102dc9d21706dd7cc755cc95e83b8e",
+          "dest-filename": "libedit.rpm"
+        },
+        {
+          "type": "file",
+          "url": "https://download.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/l/libxml2-2.12.10-6.fc44.x86_64.rpm",
+          "sha256": "8df2fb3b424781f56306909f83e9cedd64b68eaa14dc8d52e050b79867d9714d",
+          "dest-filename": "libxml2.rpm"
+        }
+      ]
+    },
+    {
+      "name": "ts-remote",
+      "buildsystem": "simple",
+      "build-options": {
+        "append-path": "/usr/lib/sdk/rust-stable/bin",
+        "env": {
+          "CARGO_HOME": "/run/build/ts-remote/cargo",
+          "PKG_CONFIG_PATH": "/app/lib/pkgconfig",
+          "LIBCLANG_PATH": "/app/lib",
+          "LD_LIBRARY_PATH": "/app/lib"
+        }
+      },
+      "build-commands": [
+        "BINDGEN_EXTRA_CLANG_ARGS=\"-isystem $(gcc -print-file-name=include) -isystem /usr/include/x86_64-linux-gnu\" cargo build --release --offline --locked --bin ts-remote",
+        "install -Dm755 target/release/ts-remote /app/bin/ts-remote",
+        "install -Dm644 packaging/flatpak/io.github.kevindurb.TsRemote.desktop /app/share/applications/io.github.kevindurb.TsRemote.desktop",
+        "install -Dm644 packaging/flatpak/io.github.kevindurb.TsRemote.metainfo.xml /app/share/metainfo/io.github.kevindurb.TsRemote.metainfo.xml",
+        "install -Dm644 packaging/flatpak/io.github.kevindurb.TsRemote.svg /app/share/icons/hicolor/scalable/apps/io.github.kevindurb.TsRemote.svg",
+        "rm -f /app/lib/libclang.so* /app/lib/libLLVM.so* /app/lib/libedit.so* /app/lib/libxml2.so*"
+      ],
+      "sources": [
+        {
+          "type": "dir",
+          "path": "../..",
+          "skip": [
+            ".git",
+            ".flatpak-builder",
+            "target",
+            "openspec",
+            "tools",
+            "packaging/flatpak/cargo-sources.json"
+          ]
+        },
+        "cargo-sources.json"
+      ]
+    }
+  ]
+}

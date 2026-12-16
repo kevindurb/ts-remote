@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.kevindurb.TsRemote</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT OR Apache-2.0</project_license>
+  <name>ts-remote</name>
+  <summary>Tailnet-native remote desktop in a browser</summary>
+  <description>
+    <p>
+      Shares a desktop with any browser on the same tailnet. Identity and
+      transport come from Tailscale; the client is just a URL.
+    </p>
+    <p>
+      The agent runs in the user session, captures through the XDG Desktop
+      Portal, and serves an embedded web client.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.kevindurb.TsRemote.desktop</launchable>
+  <url type="homepage">https://github.com/kevindurb/ts-remote</url>
+  <url type="bugtracker">https://github.com/kevindurb/ts-remote/issues</url>
+  <content_rating type="oars-1.1"/>
+</component>

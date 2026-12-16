@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=ts-remote
+Comment=Tailnet remote desktop host agent
+Exec=ts-remote
+Icon=io.github.kevindurb.TsRemote
+Terminal=false
+Categories=Network;RemoteAccess;
+Keywords=remote desktop;tailscale;webrtc;

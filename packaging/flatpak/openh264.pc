@@ -1,0 +1,10 @@
+prefix=/app
+exec_prefix=${prefix}
+libdir=${prefix}/lib
+includedir=${prefix}/include
+
+Name: openh264
+Description: OpenH264 H.264 codec
+Version: 2.6.0
+Libs: -L${libdir} -lopenh264
+Cflags: -I${includedir}
