@@ -1,0 +1,63 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    container: fedora:44
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Trust the workspace
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Install toolchain and the LGPL ffmpeg
+        run: >
+          dnf install -y --setopt=install_weak_deps=False
+          cargo rust clippy gcc git clang ffmpeg-free-devel
+
+      - name: Unit tests
+        run: cargo test --workspace --locked
+
+      - name: Clippy
+        run: cargo clippy --all-targets --locked -- -D warnings
+
+  flatpak:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install flatpak tooling
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder ccache
+          flatpak remote-add --user --if-not-exists flathub \
+            https://flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user --noninteractive -y flathub \
+            org.freedesktop.Sdk//25.08 \
+            org.freedesktop.Sdk.Extension.rust-stable//25.08
+
+      - name: Build the bundle
+        run: |
+          flatpak-builder --user --force-clean --ccache --repo=repo \
+            build packaging/flatpak/io.github.kevindurb.TsRemote.json
+          flatpak build-bundle repo ts-remote.flatpak \
+            io.github.kevindurb.TsRemote
+          sha256sum ts-remote.flatpak > ts-remote.flatpak.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flatpak
+          path: |
+            ts-remote.flatpak
+            ts-remote.flatpak.sha256
