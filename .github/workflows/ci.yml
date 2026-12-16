@@ -16,9 +16,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Trust the workspace
-        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
-
       - name: Install toolchain and the LGPL ffmpeg
         run: >
           dnf install -y --setopt=install_weak_deps=False
@@ -36,6 +33,10 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The repository uses SHA-256 object ids; fetch the branch rather
+          # than asking the remote for a commit id.
+          ref: main
 
       - name: Install flatpak tooling
         run: |
